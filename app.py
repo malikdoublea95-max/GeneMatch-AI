@@ -2,10 +2,8 @@ import streamlit as st
 from google import genai
 from google.genai import types
 
-# Настройка страницы
 st.set_page_config(page_title="GeneMatch AI | Clinical Trial Matcher", page_icon="🧬", layout="wide")
 
-# Боковая панель (Профиль врача и настройки сессии)
 with st.sidebar:
     st.title("🧬 GeneMatch AI")
     st.caption("Privacy-First Clinical Trial Matching Engine")
@@ -13,19 +11,16 @@ with st.sidebar:
     st.markdown("**Clinician Role:** Oncologist / Molecular Tumor Board")
     st.markdown("**Privacy Mode:** 🔒 Strict Anonymization (HIPAA/GDPR Safe)")
     st.divider()
-     if "GEMINI_API_KEY" in st.secrets:
+    if "GEMINI_API_KEY" in st.secrets and st.secrets["GEMINI_API_KEY"]:
         api_key = st.secrets["GEMINI_API_KEY"]
         st.success("✅ AI Engine Connected")
     else:
         api_key = st.text_input("Enter Gemini API Key:", type="password")
-
     st.info("No PII (names, dates of birth, or IDs) is transmitted. Only anonymized genomic & clinical markers are analyzed.")
 
-# Главный экран
 st.header("Precision Oncology Trial Matching Workspace")
 st.write("Input an anonymized patient genomic profile to match against active global clinical trials.")
 
-# Поля для ввода профиля пациента (заполнены твоим примером для быстрого демо)
 col1, col2 = st.columns(2)
 with col1:
     session_id = st.text_input("Session ID:", value="#ANON-8492")
@@ -40,7 +35,6 @@ with col2:
     )
     prior_therapy = st.text_input("Prior Therapy:", value="Treatment-naive (no prior systemic therapy)")
 
-# Системный промпт (твой точный шаблон)
 SYSTEM_INSTRUCTION = """
 You are the core AI engine for GeneMatch AI, a clinical trial matching tool for doctors.
 When I give you an anonymized patient profile, analyze the diagnosis and genetic mutation, and respond ONLY with a clean, structured UI-style dashboard using Markdown tables and bullet points (no conversational filler like "Sure, here is...").
@@ -66,12 +60,10 @@ if st.button("🔍 Run Match Analysis", type="primary"):
 
         with st.spinner("Analyzing genomic biomarkers and screening ClinicalTrials.gov criteria..."):
             client = genai.Client(api_key=api_key)
-        # Автоматически берем доступные рабочие модели из API
             available = [m.name.replace("models/", "") for m in client.models.list() if "gemini" in m.name and "embedding" not in m.name]
             models_to_try = [m for m in available if "flash" in m or "pro" in m] or ["gemini-3.8-flash"]
             success = False
             last_error = ""
-
 
             for model_name in models_to_try:
                 try:
@@ -86,7 +78,6 @@ if st.button("🔍 Run Match Analysis", type="primary"):
                     st.divider()
                     st.markdown(response.text)
 
-                    # Кнопка скачивания заключения для медицинской карты
                     st.divider()
                     st.download_button(
                         label="📄 Export Anonymized Trial Match Report (.txt)",
@@ -102,4 +93,3 @@ if st.button("🔍 Run Match Analysis", type="primary"):
 
             if not success:
                 st.error(f"All models are currently busy. Please wait 10 seconds and try again. Details: {last_error}")
-
