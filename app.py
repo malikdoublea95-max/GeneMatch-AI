@@ -13,8 +13,8 @@ with st.sidebar:
     st.markdown("**Clinician Role:** Oncologist / Molecular Tumor Board")
     st.markdown("**Privacy Mode:** 🔒 Strict Anonymization (HIPAA/GDPR Safe)")
     st.divider()
-   default_key = st.secrets.get("GEMINI_API_KEY", "")
-api_key = st.text_input("Enter Gemini API Key:", value=default_key, type="password", help="Loaded automatically if configured in Secrets")
+    default_key = st.secrets.get("GEMINI_API_KEY", "")
+    api_key = st.text_input("Enter Gemini API Key:", value=default_key, type="password", help="Loaded automatically if configured in Secrets")
 
     st.info("No PII (names, dates of birth, or IDs) is transmitted. Only anonymized genomic & clinical markers are analyzed.")
 
